@@ -485,7 +485,7 @@ async function ubahReservasi(): Promise<void> {
     return;
   }
 
-  const data: Reservasi = daftarReservasi[indeks]!; // data lama yang akan diubah
+  const data: Reservasi = daftarReservasi[indeks]!; 
   console.log("\nData saat ini:");
  
   console.log("Kosongkan jawaban (tekan Enter) jika tidak ingin mengubah.\n");
@@ -512,7 +512,7 @@ async function ubahReservasi(): Promise<void> {
     .trim()
     .toUpperCase();
   if (ubahStatus === "Y") {
-    data.sudahDibayar = !data.sudahDibayar; // balik status lunas atau belum
+    data.sudahDibayar = !data.sudahDibayar; 
   }
 
   

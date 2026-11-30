@@ -439,7 +439,7 @@ async function ubahReservasi() {
         console.log("[!] Reservasi dengan ID " + id + " tidak ditemukan.");
         return;
     }
-    const data = daftarReservasi[indeks]; // data lama yang akan diubah
+    const data = daftarReservasi[indeks];
     console.log("\nData saat ini:");
     console.log("Kosongkan jawaban (tekan Enter) jika tidak ingin mengubah.\n");
     const namaBaru = (await tanya("Nama pemesan [" + data.namaPemesan + "]: ")).trim();
@@ -456,7 +456,7 @@ async function ubahReservasi() {
         .trim()
         .toUpperCase();
     if (ubahStatus === "Y") {
-        data.sudahDibayar = !data.sudahDibayar; // balik status lunas atau belum
+        data.sudahDibayar = !data.sudahDibayar;
     }
     data.hargaSatuan = hargaPerKategori(data.kategoriTiket);
     data.totalBayar = hitungTotalBayar(data.hargaSatuan, data.jumlahTiket);
