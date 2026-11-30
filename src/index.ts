@@ -9,6 +9,7 @@ interface Reservasi {
   id: string;
   namaPemesan: string;
   kategoriTiket: Kategori;
+  namaKonser: string;
   jumlahTiket: number;
   hargaSatuan: number;
   totalBayar: number;
@@ -163,7 +164,6 @@ function muatDataAwal(): void {
   }
 }
 
-/** Mencetak daftar pilihan menu utama. */
 function tampilkanMenu(): void {
   console.log("\n");
   tampilkanGaris();
@@ -194,7 +194,7 @@ async function jalankanMenu(): Promise<void> {
     
     switch (pilihan) {
       case "1":
-        fiturBelumTersedia("Create (tambah reservasi)");
+        await tambahReservasi();
         break;
       case "2":
         fiturBelumTersedia("Read (tampilkan semua reservasi)");
@@ -225,6 +225,133 @@ async function jalankanMenu(): Promise<void> {
 
 function fiturBelumTersedia(namaFitur: string): void {
   console.log("[i] Fitur " + namaFitur + " belum tersedia pada tahap ini.");
+}
+
+
+
+// =====================================================================
+// BAGIAN 3: FITUR CREATE (MENAMBAH DATA)
+// =====================================================================
+
+function hanyaHuruf(teks: string): boolean {
+  for (const karakter of teks) {
+    const huruf: boolean =
+      (karakter >= "A" && karakter <= "Z") ||
+      (karakter >= "a" && karakter <= "z") ||
+      karakter === " ";
+    if (!huruf) {
+      return false;
+    }
+  }
+  return true;
+}
+
+async function inputHuruf(label: string): Promise<string> {
+  while (true) {
+    const jawaban: string = (await tanya(label)).trim();
+    if (jawaban === "") {
+      console.log("[!] Input tidak boleh kosong. Silakan ulangi.");
+    } else if (!hanyaHuruf(jawaban)) {
+      console.log("[!] Input hanya boleh berisi huruf dan spasi. Silakan ulangi.");
+    } else {
+      return jawaban;
+    }
+  }
+}
+
+async function inputTeks(label: string): Promise<string> {
+  while (true) {
+    const jawaban: string = (await tanya(label)).trim();
+    if (jawaban === "") {
+      console.log("[!] Input tidak boleh kosong. Silakan ulangi.");
+    } else {
+      return jawaban;
+    }
+  }
+}
+
+async function inputAngkaMinimal(label: string, minimal: number): Promise<number> {
+  while (true) {
+    const teks: string = (await tanya(label)).trim();
+    const angka: number = Number(teks); 
+    
+    if (teks === "" || Number.isNaN(angka) || !Number.isInteger(angka) || angka < minimal) {
+      console.log("[!] Masukkan bilangan bulat minimal " + minimal + ".");
+    } else {
+      return angka;
+    }
+  }
+}
+
+
+async function inputYaTidak(label: string): Promise<boolean> {
+  while (true) {
+    const jawaban: string = (await tanya(label)).trim().toUpperCase();
+    if (jawaban === "Y") {
+      return true;
+    }
+    if (jawaban === "N") {
+      return false;
+    }
+    console.log("[!] Jawab dengan Y atau N.");
+  }
+}
+
+
+ 
+async function pilihKategori(): Promise<Kategori> {
+  console.log("Kategori tiket: 1. VIP  2. Festival  3. Tribun");
+  let hasil: Kategori | null = null; 
+  while (hasil === null) {
+    const pilihan: string = (await tanya("Pilih kategori [1-3]: ")).trim();
+    switch (pilihan) {
+      case "1": 
+        hasil = "VIP";
+        break;
+      case "2":
+        hasil = "FESTIVAL";
+        break;
+      case "3":
+        hasil = "REGULER";
+        break;
+      default:
+        console.log("[!] Pilihan kategori harus 1, 2, atau 3.");
+        break;
+    }
+  }
+  return hasil;
+}
+
+
+async function tambahReservasi(): Promise<void> {
+  console.log("\nTAMBAH RESERVASI BARU");
+  const nama: string = await inputHuruf("Nama pemesan : ");
+  const konser: string = await inputTeks("Nama konser  : ");
+  const kategori: Kategori = await pilihKategori();
+  const jumlah: number = await inputAngkaMinimal("Jumlah tiket : ", 1);
+  const lunas: boolean = await inputYaTidak("Sudah dibayar? (Y/N): ");
+
+  const harga: number = hargaPerKategori(kategori); 
+  const total: number = hitungTotalBayar(harga, jumlah);
+
+  const baru: Reservasi = {
+    id: buatIdUnik(),
+    namaPemesan: nama,
+    namaKonser: konser,
+    kategoriTiket: kategori,
+    jumlahTiket: jumlah,
+    hargaSatuan: harga,
+    totalBayar: total,
+    sudahDibayar: lunas,
+  };
+  daftarReservasi.push(baru); 
+
+  console.log("\n[OK] Reservasi berhasil ditambahkan dengan ID " + baru.id);
+ 
+  if (jumlah >= BATAS_DISKON_ROMBONGAN) {
+    console.log("     Selamat, Anda mendapat diskon rombongan " + PERSEN_DISKON + "%.");
+  }
+  console.log("     Total bayar: " + formatRupiah(total));
 }
 
 muatDataAwal(); 
