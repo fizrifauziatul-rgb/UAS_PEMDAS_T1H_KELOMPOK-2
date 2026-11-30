@@ -342,9 +342,9 @@ function fiturBelumTersedia(namaFitur: string): void {
 
 
 
-// =====================================================================
-// BAGIAN 3: FITUR CREATE (MENAMBAH DATA)
-// =====================================================================
+
+// ---- FITUR CREATE ----
+
 
 function hanyaHuruf(teks: string): boolean {
   for (const karakter of teks) {
@@ -469,9 +469,8 @@ async function tambahReservasi(): Promise<void> {
 
 
 
-// =====================================================================
-// BAGIAN 5: FITUR UPDATE (MENGUBAH DATA)
-// =====================================================================
+// ---- FITUR UPDATE ----
+
 
 
 async function inputAngkaOpsional(label: string, lama: number): Promise<number> {
@@ -488,10 +487,7 @@ async function inputAngkaOpsional(label: string, lama: number): Promise<number> 
     }
   }
 }
-/**
- * Meminta kategori opsional; Enter berarti kategori lama dipertahankan.
- * @param lama kategori lama
- */
+
 async function kategoriOpsional(lama: Kategori): Promise<Kategori> {
   while (true) {
     const pilihan: string = (
@@ -513,9 +509,7 @@ async function kategoriOpsional(lama: Kategori): Promise<Kategori> {
   }
 }
 
-/**
- * Mengubah data reservasi berdasarkan ID; kolom boleh dilewati.
- */
+
 async function ubahReservasi(): Promise<void> {
   if (daftarReservasi.length === 0) {
     console.log("\nBelum ada data reservasi.");
@@ -529,22 +523,22 @@ async function ubahReservasi(): Promise<void> {
     return;
   }
 
-  const data: Reservasi = daftarReservasi[indeks]!; // data lama yang akan diubah
+  const data: Reservasi = daftarReservasi[indeks]!; 
   console.log("\nData saat ini:");
  
   console.log("Kosongkan jawaban (tekan Enter) jika tidak ingin mengubah.\n");
 
-  // Nama pemesan: ganti hanya jika pengguna mengetik sesuatu
+  
   const namaBaru: string = (await tanya("Nama pemesan [" + data.namaPemesan + "]: ")).trim();
   if (namaBaru !== "") {
     data.namaPemesan = namaBaru;
   }
-  // Nama konser: aturan yang sama
+  
   const konserBaru: string = (await tanya("Nama konser [" + data.namaKonser + "]: ")).trim();
   if (konserBaru !== "") {
     data.namaKonser = konserBaru;
   }
-  // Kategori, jumlah, dan status memakai fungsi input opsional
+
   data.kategoriTiket = await kategoriOpsional(data.kategoriTiket);
   data.jumlahTiket = await inputAngkaOpsional(
     "Jumlah tiket [" + data.jumlahTiket + "]: ",
@@ -556,10 +550,10 @@ async function ubahReservasi(): Promise<void> {
     .trim()
     .toUpperCase();
   if (ubahStatus === "Y") {
-    data.sudahDibayar = !data.sudahDibayar; // balik status lunas atau belum
+    data.sudahDibayar = !data.sudahDibayar; 
   }
 
-  // Hitung ulang harga dan total karena kategori/jumlah mungkin berubah
+  
   data.hargaSatuan = hargaPerKategori(data.kategoriTiket);
   data.totalBayar = hitungTotalBayar(data.hargaSatuan, data.jumlahTiket);
   console.log("\n[OK] Data reservasi " + data.id + " berhasil diubah.");
