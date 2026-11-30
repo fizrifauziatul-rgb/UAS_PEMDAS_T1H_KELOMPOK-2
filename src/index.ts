@@ -8,6 +8,7 @@ type Kategori= "VIP" | "FESTIVAL" | "REGULER"
 interface Reservasi {
   id: string;
   namaPemesan: string;
+  namaKonser: string;
   kategoriTiket: Kategori;
   namaKonser: string;
   jumlahTiket: number;
