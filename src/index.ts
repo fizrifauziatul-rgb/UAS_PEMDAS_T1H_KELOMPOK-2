@@ -212,6 +212,44 @@ async function lihatDetailReservasi(): Promise<void> {
   tampilkanGaris();
 }
 
+  // ----- DELETE -----
+
+async function hapusReservasi(): Promise<void> {
+  if (daftarReservasi.length === 0) {
+    console.log("[!] Belum ada data reservasi untuk dihapus.");
+    return;
+  }
+
+  const id: string = await tanya("Masukkan ID reservasi yang akan dihapus (contoh RSV-001): ");
+  const indeks: number = cariIndeksById(id);
+
+  if (indeks === -1) {
+    console.log("[!] Reservasi dengan ID '" + id.trim() + "' tidak ditemukan.");
+    return;
+  }
+
+  const r: Reservasi = daftarReservasi[indeks];
+
+  console.log("\nData yang akan dihapus:");
+  tampilkanGaris();
+  console.log("ID           : " + r.id);
+  console.log("Nama pemesan : " + r.namaPemesan);
+  console.log("Konser       : " + r.namaKonser);
+  console.log("Kategori     : " + r.kategoriTiket);
+  console.log("Jumlah tiket : " + r.jumlahTiket);
+  console.log("Total bayar  : " + formatRupiah(r.totalBayar));
+  tampilkanGaris();
+
+  const konfirmasi: string = (await tanya("Yakin ingin menghapus? (y/n): ")).trim().toLowerCase();
+
+  if (konfirmasi === "y") {
+    daftarReservasi.splice(indeks, 1);
+    console.log("[v] Reservasi " + r.id + " berhasil dihapus.");
+  } else {
+    console.log("[i] Penghapusan dibatalkan.");
+  }
+}
+
   // Setiap baris: [nama pemesan, nama konser, kategori, jumlah, sudah dibayar]
   const dataAwal: [string, string, Kategori, number, boolean][] = [
     ["Raykhan", "Cooltura", "VIP", 2, true],
@@ -281,7 +319,7 @@ async function jalankanMenu(): Promise<void> {
         await ubahReservasi();
         break;
       case "5":
-        fiturBelumTersedia("Delete (hapus reservasi)");
+        await hapusReservasi();
         break;
       case "6":
         fiturBelumTersedia("Search (cari reservasi)");
