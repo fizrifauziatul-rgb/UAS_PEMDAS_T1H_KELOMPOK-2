@@ -8,13 +8,6 @@ type Kategori= "VIP" | "FESTIVAL" | "REGULER"
 interface Reservasi {
   id: string;
   namaPemesan: string;
-<<<<<<< HEAD
-=======
-  namaKonser: string;
-  namaKonser: string;
-  id: string;
-  namaPemesan: string;
->>>>>>> origin/main
   kategoriTiket: Kategori;
   jumlahTiket: number;
   hargaSatuan: number;
@@ -27,7 +20,6 @@ const HARGA_FESTIVAL = 200000;
 const HARGA_REGULER = 100000;
 const BATAS_DISKON_ROMBONGAN = 5;
 const PERSEN_DISKON = 10;
-<<<<<<< HEAD
 const daftarReservasi: Reservasi[] = [];
 let nomorBerikutnya: number = 1;
 
@@ -236,8 +228,4 @@ function fiturBelumTersedia(namaFitur: string): void {
 }
 
 muatDataAwal(); 
-<<<<<<< HEAD
-jalankanMenu(); 
-=======
 jalankanMenu();
->>>>>>> origin/main
