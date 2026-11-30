@@ -10,7 +10,6 @@ interface Reservasi {
   namaPemesan: string;
   namaKonser: string;
   kategoriTiket: Kategori;
-  namaKonser: string;
   jumlahTiket: number;
   hargaSatuan: number;
   totalBayar: number;
@@ -191,12 +190,14 @@ async function lihatDetailReservasi(): Promise<void> {
     return;
   }
 
-  const r: Reservasi = daftarReservasi[indeks];
+  const r: Reservasi = daftarReservasi[indeks]!;
   const subtotal: number = r.hargaSatuan * r.jumlahTiket;
   const diskon: number = subtotal - r.totalBayar;
+  const data: Reservasi = daftarReservasi[indeks]!;
 
   console.log("\nDETAIL RESERVASI");
   tampilkanGaris();
+  console.log("\nData saat ini:");
   console.log("ID             : " + r.id);
   console.log("Nama pemesan   : " + r.namaPemesan);
   console.log("Konser         : " + r.namaKonser);
@@ -207,6 +208,7 @@ async function lihatDetailReservasi(): Promise<void> {
   console.log("Diskon         : " + formatRupiah(diskon));
   console.log("Total bayar    : " + formatRupiah(r.totalBayar));
   console.log("Status         : " + teksStatus(r.sudahDibayar));
+  console.log("Kosongkan jawaban (tekan Enter) jika tidak ingin mengubah.\n");
   tampilkanGaris();
 }
 
@@ -276,7 +278,7 @@ async function jalankanMenu(): Promise<void> {
         await lihatDetailReservasi();
         break;
       case "4":
-        fiturBelumTersedia("Update (ubah reservasi)");
+        await ubahReservasi();
         break;
       case "5":
         fiturBelumTersedia("Delete (hapus reservasi)");
@@ -373,7 +375,7 @@ async function inputYaTidak(label: string): Promise<boolean> {
 
  
 async function pilihKategori(): Promise<Kategori> {
-  console.log("Kategori tiket: 1. VIP  2. Festival  3. Tribun");
+  console.log("Kategori tiket: 1. VIP  2. Festival  3. Reguler");
   let hasil: Kategori | null = null; 
   while (hasil === null) {
     const pilihan: string = (await tanya("Pilih kategori [1-3]: ")).trim();
@@ -427,5 +429,103 @@ async function tambahReservasi(): Promise<void> {
   console.log("     Total bayar: " + formatRupiah(total));
 }
 
+
+
+// =====================================================================
+// BAGIAN 5: FITUR UPDATE (MENGUBAH DATA)
+// =====================================================================
+
+
+async function inputAngkaOpsional(label: string, lama: number): Promise<number> {
+  while (true) {
+    const teks: string = (await tanya(label)).trim();
+    if (teks === "") {
+      return lama;
+    }
+    const angka: number = Number(teks);
+    if (Number.isNaN(angka) || !Number.isInteger(angka) || angka < 1) {
+      console.log("[!] Masukkan bilangan bulat minimal 1, atau Enter untuk melewati.");
+    } else {
+      return angka;
+    }
+  }
+}
+/**
+ * Meminta kategori opsional; Enter berarti kategori lama dipertahankan.
+ * @param lama kategori lama
+ */
+async function kategoriOpsional(lama: Kategori): Promise<Kategori> {
+  while (true) {
+    const pilihan: string = (
+      await tanya("Kategori baru (1 VIP, 2 Festival, 3 Reguler, Enter=tetap): ")
+    ).trim();
+    if (pilihan === "") {
+      return lama;
+    }
+    if (pilihan === "1") {
+      return "VIP";
+    }
+    if (pilihan === "2") {
+      return "FESTIVAL";
+    }
+    if (pilihan === "3") {
+      return "REGULER";
+    }
+    console.log("[!] Pilih 1, 2, 3, atau Enter untuk melewati.");
+  }
+}
+
+/**
+ * Mengubah data reservasi berdasarkan ID; kolom boleh dilewati.
+ */
+async function ubahReservasi(): Promise<void> {
+  if (daftarReservasi.length === 0) {
+    console.log("\nBelum ada data reservasi.");
+    return;
+  }
+  tampilkanSemuaReservasi(); // bantu pengguna melihat ID yang tersedia
+  const id: string = await inputTeks("\nMasukkan ID yang akan diubah: ");
+  const indeks: number = cariIndeksById(id);
+  if (indeks === -1) {
+    console.log("[!] Reservasi dengan ID " + id + " tidak ditemukan.");
+    return;
+  }
+
+  const data: Reservasi = daftarReservasi[indeks]!; // data lama yang akan diubah
+  console.log("\nData saat ini:");
+ 
+  console.log("Kosongkan jawaban (tekan Enter) jika tidak ingin mengubah.\n");
+
+  // Nama pemesan: ganti hanya jika pengguna mengetik sesuatu
+  const namaBaru: string = (await tanya("Nama pemesan [" + data.namaPemesan + "]: ")).trim();
+  if (namaBaru !== "") {
+    data.namaPemesan = namaBaru;
+  }
+  // Nama konser: aturan yang sama
+  const konserBaru: string = (await tanya("Nama konser [" + data.namaKonser + "]: ")).trim();
+  if (konserBaru !== "") {
+    data.namaKonser = konserBaru;
+  }
+  // Kategori, jumlah, dan status memakai fungsi input opsional
+  data.kategoriTiket = await kategoriOpsional(data.kategoriTiket);
+  data.jumlahTiket = await inputAngkaOpsional(
+    "Jumlah tiket [" + data.jumlahTiket + "]: ",
+    data.jumlahTiket
+  );
+  const ubahStatus: string = (
+    await tanya("Status bayar saat ini " + (data.sudahDibayar ? "Lunas" : "Belum") + ". Ubah? (Y/N): ")
+  )
+    .trim()
+    .toUpperCase();
+  if (ubahStatus === "Y") {
+    data.sudahDibayar = !data.sudahDibayar; // balik status lunas atau belum
+  }
+
+  // Hitung ulang harga dan total karena kategori/jumlah mungkin berubah
+  data.hargaSatuan = hargaPerKategori(data.kategoriTiket);
+  data.totalBayar = hitungTotalBayar(data.hargaSatuan, data.jumlahTiket);
+  console.log("\n[OK] Data reservasi " + data.id + " berhasil diubah.");
+  console.log("     Total bayar baru: " + formatRupiah(data.totalBayar));
+}
 muatDataAwal(); 
 jalankanMenu(); 
