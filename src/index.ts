@@ -137,6 +137,79 @@ function buatIdUnik(): string {
 
 // DATA AWAL
 function muatDataAwal(): void {
+}
+
+// ----- READ -----
+
+function teksStatus(sudahDibayar: boolean): string {
+  return sudahDibayar ? "Lunas" : "Belum bayar";
+}
+
+function tampilkanSemuaReservasi(): void {
+  console.log("\nDAFTAR RESERVASI");
+  tampilkanGaris();
+
+  if (daftarReservasi.length === 0) {
+    console.log("Belum ada data reservasi.");
+    tampilkanGaris();
+    return;
+  }
+
+  console.log(
+    "ID".padEnd(9) +
+      "Pemesan".padEnd(12) +
+      "Konser".padEnd(14) +
+      "Kategori".padEnd(11) +
+      "Jml".padEnd(5) +
+      "Total".padEnd(15) +
+      "Status"
+  );
+  console.log("-".repeat(80));
+
+  for (const r of daftarReservasi) {
+    console.log(
+      r.id.padEnd(9) +
+        r.namaPemesan.padEnd(12) +
+        r.namaKonser.padEnd(14) +
+        r.kategoriTiket.padEnd(11) +
+        String(r.jumlahTiket).padEnd(5) +
+        formatRupiah(r.totalBayar).padEnd(15) +
+        teksStatus(r.sudahDibayar)
+    );
+  }
+
+  tampilkanGaris();
+  console.log("Total data: " + daftarReservasi.length + " reservasi");
+}
+
+async function lihatDetailReservasi(): Promise<void> {
+  const id: string = await tanya("Masukkan ID reservasi (contoh RSV-001): ");
+  const indeks: number = cariIndeksById(id);
+
+  if (indeks === -1) {
+    console.log("[!] Reservasi dengan ID '" + id.trim() + "' tidak ditemukan.");
+    return;
+  }
+
+  const r: Reservasi = daftarReservasi[indeks];
+  const subtotal: number = r.hargaSatuan * r.jumlahTiket;
+  const diskon: number = subtotal - r.totalBayar;
+
+  console.log("\nDETAIL RESERVASI");
+  tampilkanGaris();
+  console.log("ID             : " + r.id);
+  console.log("Nama pemesan   : " + r.namaPemesan);
+  console.log("Konser         : " + r.namaKonser);
+  console.log("Kategori tiket : " + r.kategoriTiket);
+  console.log("Harga satuan   : " + formatRupiah(r.hargaSatuan));
+  console.log("Jumlah tiket   : " + r.jumlahTiket);
+  console.log("Subtotal       : " + formatRupiah(subtotal));
+  console.log("Diskon         : " + formatRupiah(diskon));
+  console.log("Total bayar    : " + formatRupiah(r.totalBayar));
+  console.log("Status         : " + teksStatus(r.sudahDibayar));
+  tampilkanGaris();
+}
+
   // Setiap baris: [nama pemesan, nama konser, kategori, jumlah, sudah dibayar]
   const dataAwal: [string, string, Kategori, number, boolean][] = [
     ["Raykhan", "Cooltura", "VIP", 2, true],
@@ -163,7 +236,6 @@ function muatDataAwal(): void {
       sudahDibayar: lunas,
     });
   }
-}
 
 function tampilkanMenu(): void {
   console.log("\n");
@@ -181,7 +253,7 @@ function tampilkanMenu(): void {
   
   console.log(
     "Harga: VIP " + formatRupiah(HARGA_VIP) + " | Festival " + formatRupiah(HARGA_FESTIVAL) +
-      " | Tribun " + formatRupiah(HARGA_REGULER)
+      " | Reguler " + formatRupiah(HARGA_REGULER)
   );
   console.log("Diskon rombongan " + PERSEN_DISKON + "% untuk pembelian " + BATAS_DISKON_ROMBONGAN + " tiket atau lebih.");
 }
@@ -198,10 +270,10 @@ async function jalankanMenu(): Promise<void> {
         await tambahReservasi();
         break;
       case "2":
-        fiturBelumTersedia("Read (tampilkan semua reservasi)");
+        tampilkanSemuaReservasi();
         break;
       case "3":
-        fiturBelumTersedia("Read (detail reservasi)");
+        await lihatDetailReservasi();
         break;
       case "4":
         fiturBelumTersedia("Update (ubah reservasi)");
