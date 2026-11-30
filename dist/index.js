@@ -284,9 +284,7 @@ async function jalankanMenu() {
 function fiturBelumTersedia(namaFitur) {
     console.log("[i] Fitur " + namaFitur + " belum tersedia pada tahap ini.");
 }
-// =====================================================================
-// BAGIAN 3: FITUR CREATE (MENAMBAH DATA)
-// =====================================================================
+// ---- FITUR CREATE ----
 function hanyaHuruf(teks) {
     for (const karakter of teks) {
         const huruf = (karakter >= "A" && karakter <= "Z") ||
@@ -395,9 +393,7 @@ async function tambahReservasi() {
     }
     console.log("     Total bayar: " + formatRupiah(total));
 }
-// =====================================================================
-// BAGIAN 5: FITUR UPDATE (MENGUBAH DATA)
-// =====================================================================
+// ---- FITUR UPDATE ----
 async function inputAngkaOpsional(label, lama) {
     while (true) {
         const teks = (await tanya(label)).trim();
@@ -413,10 +409,6 @@ async function inputAngkaOpsional(label, lama) {
         }
     }
 }
-/**
- * Meminta kategori opsional; Enter berarti kategori lama dipertahankan.
- * @param lama kategori lama
- */
 async function kategoriOpsional(lama) {
     while (true) {
         const pilihan = (await tanya("Kategori baru (1 VIP, 2 Festival, 3 Reguler, Enter=tetap): ")).trim();
@@ -435,9 +427,6 @@ async function kategoriOpsional(lama) {
         console.log("[!] Pilih 1, 2, 3, atau Enter untuk melewati.");
     }
 }
-/**
- * Mengubah data reservasi berdasarkan ID; kolom boleh dilewati.
- */
 async function ubahReservasi() {
     if (daftarReservasi.length === 0) {
         console.log("\nBelum ada data reservasi.");
@@ -453,17 +442,14 @@ async function ubahReservasi() {
     const data = daftarReservasi[indeks]; // data lama yang akan diubah
     console.log("\nData saat ini:");
     console.log("Kosongkan jawaban (tekan Enter) jika tidak ingin mengubah.\n");
-    // Nama pemesan: ganti hanya jika pengguna mengetik sesuatu
     const namaBaru = (await tanya("Nama pemesan [" + data.namaPemesan + "]: ")).trim();
     if (namaBaru !== "") {
         data.namaPemesan = namaBaru;
     }
-    // Nama konser: aturan yang sama
     const konserBaru = (await tanya("Nama konser [" + data.namaKonser + "]: ")).trim();
     if (konserBaru !== "") {
         data.namaKonser = konserBaru;
     }
-    // Kategori, jumlah, dan status memakai fungsi input opsional
     data.kategoriTiket = await kategoriOpsional(data.kategoriTiket);
     data.jumlahTiket = await inputAngkaOpsional("Jumlah tiket [" + data.jumlahTiket + "]: ", data.jumlahTiket);
     const ubahStatus = (await tanya("Status bayar saat ini " + (data.sudahDibayar ? "Lunas" : "Belum") + ". Ubah? (Y/N): "))
@@ -472,7 +458,6 @@ async function ubahReservasi() {
     if (ubahStatus === "Y") {
         data.sudahDibayar = !data.sudahDibayar; // balik status lunas atau belum
     }
-    // Hitung ulang harga dan total karena kategori/jumlah mungkin berubah
     data.hargaSatuan = hargaPerKategori(data.kategoriTiket);
     data.totalBayar = hitungTotalBayar(data.hargaSatuan, data.jumlahTiket);
     console.log("\n[OK] Data reservasi " + data.id + " berhasil diubah.");
