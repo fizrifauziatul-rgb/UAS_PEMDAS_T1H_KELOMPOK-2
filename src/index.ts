@@ -8,6 +8,7 @@ type Kategori= "VIP" | "FESTIVAL" | "REGULER"
 interface Reservasi {
   id: string;
   namaPemesan: string;
+  namaKonser: string;
   kategoriTiket: Kategori;
   jumlahTiket: number;
   hargaSatuan: number;
@@ -228,4 +229,4 @@ function fiturBelumTersedia(namaFitur: string): void {
 }
 
 muatDataAwal(); 
-jalankanMenu();
+jalankanMenu(); 
