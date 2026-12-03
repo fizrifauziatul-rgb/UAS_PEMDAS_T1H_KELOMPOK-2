@@ -144,6 +144,31 @@ function teksStatus(sudahDibayar: boolean): string {
   return sudahDibayar ? "Lunas" : "Belum bayar";
 }
 
+function tampilkanTabel(daftar: Reservasi[]): void {
+  console.log(
+    "ID".padEnd(9) +
+      "Pemesan".padEnd(12) +
+      "Konser".padEnd(14) +
+      "Kategori".padEnd(11) +
+      "Jml".padEnd(5) +
+      "Total".padEnd(15) +
+      "Status"
+  );
+  console.log("-".repeat(80));
+
+  for (const r of daftar) {
+    console.log(
+      r.id.padEnd(9) +
+        r.namaPemesan.padEnd(12) +
+        r.namaKonser.padEnd(14) +
+        r.kategoriTiket.padEnd(11) +
+        String(r.jumlahTiket).padEnd(5) +
+        formatRupiah(r.totalBayar).padEnd(15) +
+        teksStatus(r.sudahDibayar)
+    );
+  }
+}
+
 function tampilkanSemuaReservasi(): void {
   console.log("\nDAFTAR RESERVASI");
   tampilkanGaris();
@@ -322,7 +347,7 @@ async function jalankanMenu(): Promise<void> {
         await hapusReservasi();
         break;
       case "6":
-        fiturBelumTersedia("Search (cari reservasi)");
+        await cariReservasi();
         break;
       case "0":
         selesai = true; 
@@ -559,5 +584,62 @@ async function ubahReservasi(): Promise<void> {
   console.log("\n[OK] Data reservasi " + data.id + " berhasil diubah.");
   console.log("     Total bayar baru: " + formatRupiah(data.totalBayar));
 }
+
+// Fitur Search
+
+async function cariReservasi(): Promise<void> {
+  if (daftarReservasi.length === 0) {
+    console.log("\nBelum ada data reservasi.");
+    return;
+  }
+  console.log("\nCARI RESERVASI");
+  // Ubah kata kunci ke huruf kecil agar pencarian tidak sensitif huruf
+  const kataKunci: string = (await inputHuruf("Kata kunci (nama pemesan/konser): ")).toLowerCase();
+  console.log("Filter tambahan: 1. Kategori  2. Status bayar  3. Rentang total  0. Tanpa filter");
+  const pilihanFilter: string = (await tanya("Pilih filter [0-3]: ")).trim();
+
+  // Tahap 1: saring berdasarkan kata kunci pada nama pemesan atau nama konser
+  let hasil: Reservasi[] = daftarReservasi.filter(
+    (r: Reservasi): boolean =>
+      r.namaPemesan.toLowerCase().includes(kataKunci) ||
+      r.namaKonser.toLowerCase().includes(kataKunci)
+  );
+
+  // Tahap 2: saring lagi sesuai filter tambahan yang dipilih pengguna
+  switch (pilihanFilter) {
+    case "1": {
+      const kategori: Kategori = await pilihKategori();
+      hasil = hasil.filter((r: Reservasi): boolean => r.kategoriTiket === kategori);
+      break;
+    }
+    case "2": {
+      const lunas: boolean = await inputYaTidak("Tampilkan yang sudah dibayar? (Y/N): ");
+      hasil = hasil.filter((r: Reservasi): boolean => r.sudahDibayar === lunas);
+      break;
+    }
+    case "3": {
+      const batasBawah: number = await inputAngkaMinimal("Total minimum (Rp): ", 0);
+      const batasAtas: number = await inputAngkaMinimal("Total maksimum (Rp): ", batasBawah);
+      hasil = hasil.filter(
+        (r: Reservasi): boolean => r.totalBayar >= batasBawah && r.totalBayar <= batasAtas
+      );
+      break;
+    }
+    case "0":
+      break; // tanpa filter tambahan
+    default:
+      console.log("[!] Pilihan filter tidak valid, pencarian dilakukan tanpa filter.");
+      break;
+  }
+
+  // Tampilkan hasil beserta jumlahnya, atau pesan jika kosong
+  if (hasil.length === 0) {
+    console.log("\nData tidak ditemukan.");
+  } else {
+    console.log("\nDitemukan " + hasil.length + " reservasi:");
+    tampilkanTabel(hasil);
+  }
+}
+
 muatDataAwal(); 
 jalankanMenu(); 
