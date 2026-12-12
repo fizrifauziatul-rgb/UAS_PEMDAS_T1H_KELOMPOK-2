@@ -136,6 +136,32 @@ function buatIdUnik(): string {
 
 // DATA AWAL
 function muatDataAwal(): void {
+    // Setiap baris: [nama pemesan, nama konser, kategori, jumlah, sudah dibayar]
+  const dataAwal: [string, string, Kategori, number, boolean][] = [
+    ["Raykhan", "Cooltura", "VIP", 2, true],
+    ["Sahid", "Cooltura", "FESTIVAL", 5, true],
+    ["Fizri", "Pestapora", "REGULER", 3, false],
+    ["Hafizh", "Pestapora", "VIP", 1, true],
+    ["Nnael", "Dprfestival", "FESTIVAL", 6, false],
+  ];
+
+  for (const [nama, konser, kategori, jumlah, lunas] of dataAwal) {
+    const harga: number = hargaPerKategori(kategori);
+    if (jumlah < 1 || harga === 0) {
+      console.log("[!] Data awal untuk " + nama + " dilewati karena tidak valid.");
+      continue;
+}
+daftarReservasi.push({
+      id: buatIdUnik(),
+      namaPemesan: nama,
+      namaKonser: konser,
+      kategoriTiket: kategori,
+      jumlahTiket: jumlah,
+      hargaSatuan: harga,
+      totalBayar: hitungTotalBayar(harga, jumlah),
+      sudahDibayar: lunas,
+    });
+  }
 }
 
 // ----- READ -----
@@ -233,8 +259,6 @@ async function lihatDetailReservasi(): Promise<void> {
   console.log("Diskon         : " + formatRupiah(diskon));
   console.log("Total bayar    : " + formatRupiah(r.totalBayar));
   console.log("Status         : " + teksStatus(r.sudahDibayar));
-  console.log("Kosongkan jawaban (tekan Enter) jika tidak ingin mengubah.\n");
-  tampilkanGaris();
 }
 
   // ----- DELETE -----
@@ -274,33 +298,6 @@ async function hapusReservasi(): Promise<void> {
     console.log("[i] Penghapusan dibatalkan.");
   }
 }
-
-  // Setiap baris: [nama pemesan, nama konser, kategori, jumlah, sudah dibayar]
-  const dataAwal: [string, string, Kategori, number, boolean][] = [
-    ["Raykhan", "Cooltura", "VIP", 2, true],
-    ["Sahid", "Cooltura", "FESTIVAL", 5, true],
-    ["Fizri", "Pestapora", "REGULER", 3, false],
-    ["Hafizh", "Pestapora", "VIP", 1, true],
-    ["Nnael", "Dprfestival", "FESTIVAL", 6, false],
-  ];
-  
-  for (const [nama, konser, kategori, jumlah, lunas] of dataAwal) {
-    const harga: number = hargaPerKategori(kategori);
-    if (jumlah < 1 || harga === 0) {
-      console.log("[!] Data awal untuk " + nama + " dilewati karena tidak valid.");
-      continue;
-    }
-    daftarReservasi.push({
-      id: buatIdUnik(),
-      namaPemesan: nama,
-      namaKonser: konser,
-      kategoriTiket: kategori,
-      jumlahTiket: jumlah,
-      hargaSatuan: harga,
-      totalBayar: hitungTotalBayar(harga, jumlah),
-      sudahDibayar: lunas,
-    });
-  }
 
 function tampilkanMenu(): void {
   console.log("\n");
@@ -594,7 +591,7 @@ async function cariReservasi(): Promise<void> {
   }
   console.log("\nCARI RESERVASI");
   // Ubah kata kunci ke huruf kecil agar pencarian tidak sensitif huruf
-  const kataKunci: string = (await inputHuruf("Kata kunci (nama pemesan/konser): ")).toLowerCase();
+  const kataKunci: string = (await inputTeks("Kata kunci (nama pemesan/konser): ")).toLowerCase();
   console.log("Filter tambahan: 1. Kategori  2. Status bayar  3. Rentang total  0. Tanpa filter");
   const pilihanFilter: string = (await tanya("Pilih filter [0-3]: ")).trim();
 
