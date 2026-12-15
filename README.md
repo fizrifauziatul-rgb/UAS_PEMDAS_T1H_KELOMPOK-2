@@ -11,5 +11,5 @@ npx ts-node src/index.ts
 | Nama | NIM | Akun GitHub | Bagian yang dikerjakan | Link PR utama |
 |---|---|---|---|---|
 | M. Raykhan Sabilah Hafizh| 263140700111025 | @RaykhannHfz | Membuat dan menyusun Laporan, Menambahkan Tipe data pada program, Membuat Fitur Search | - |
-| Sahid Paramarta | 263140707111088 | @Ramarta | membuat fitur create,membuat fitur uodate| - |
-| Fizri Fauziatul Hijriah | 263140707111093 | @fizrifauziatul | menyusun flowvhart, menambahkan fungsi dan variabel pendukung| - |
+| Sahid Paramarta | 263140707111088 | @Ramarta | membuat fitur create,membuat fitur update, Membuat isi laporan, | - |
+| Fizri Fauziatul Hijriah | 263140707111093 | @fizrifauziatul | menyusun flowchart, menambahkan fungsi dan variabel pendukung| - |
